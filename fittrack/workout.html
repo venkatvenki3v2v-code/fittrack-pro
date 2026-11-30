@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Premium Workout Matrix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #020617; font-family: 'Poppins', sans-serif;
+            color: white; margin: 0; padding: 0; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 80%);
+            overflow: hidden; position: relative;
+        }
+
+        .back-btn {
+            position: absolute; top: 40px; left: 50px;
+            color: #94a3b8; text-decoration: none; font-size: 14px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+            z-index: 10;
+        }
+        .back-btn:hover { color: #38bdf8; transform: translateX(-8px); }
+
+        .top-next-btn {
+            position: absolute; top: 40px; right: 50px;
+            color: #94a3b8; text-decoration: none; font-size: 14px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+            z-index: 10;
+        }
+        .top-next-btn:hover { color: #38bdf8; transform: translateX(8px); }
+
+        .dashboard-container {
+            display: grid; grid-template-columns: 280px 1fr; gap: 30px;
+            width: 900px; height: 580px; 
+            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(25px);
+            border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 20px;
+            padding: 40px; box-sizing: border-box; 
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            animation: cinematicReveal 1s cubic-bezier(0.2, 1, 0.3, 1) both;
+        }
+
+        .sidebar { display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,0.05); padding-right: 25px; }
+        
+        .title-area h2 {
+            font-size: 30px; color: #38bdf8; margin: 0; text-transform: uppercase;
+            letter-spacing: 2px; text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+        .title-area p { color: #94a3b8; font-size: 13px; margin: 5px 0 25px 0; text-transform: uppercase; letter-spacing: 1px; }
+
+        .zone-btn {
+            background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(56, 189, 248, 0.1);
+            border-radius: 12px; padding: 16px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 15px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .zone-btn:hover { background: rgba(30, 41, 59, 0.9); transform: translateX(8px); }
+        .zone-icon { font-size: 20px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+        .zone-text { font-size: 14px; font-weight: 600; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+
+        .zone-btn.active.upper { border-left: 5px solid #ef4444; background: linear-gradient(90deg, rgba(239, 68, 68, 0.1), transparent); }
+        .zone-btn.active.upper .zone-text { color: #ef4444; }
+        .zone-btn.active.lower { border-left: 5px solid #3b82f6; background: linear-gradient(90deg, rgba(59, 130, 246, 0.1), transparent); }
+        .zone-btn.active.lower .zone-text { color: #38bdf8; }
+        .zone-btn.active.legs { border-left: 5px solid #10b981; background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), transparent); }
+        .zone-btn.active.legs .zone-text { color: #10b981; }
+        .zone-btn.active.cardio { border-left: 5px solid #f59e0b; background: linear-gradient(90deg, rgba(245, 158, 11, 0.1), transparent); }
+        .zone-btn.active.cardio .zone-text { color: #facc15; }
+
+        .next-btn {
+            margin-top: auto; padding: 15px; background: transparent; border: 2px solid #38bdf8;
+            color: #38bdf8; font-size: 14px; font-weight: 800; border-radius: 12px;
+            text-decoration: none; transition: all 0.3s ease; text-transform: uppercase;
+            letter-spacing: 1px; text-align: center;
+        }
+        .next-btn:hover { background: linear-gradient(90deg, #0ea5e9, #38bdf8); color: #020617; box-shadow: 0 10px 20px rgba(56, 189, 248, 0.4); border-color: transparent; }
+
+        .display-screen {
+            background: rgba(2, 6, 23, 0.5); border-radius: 15px; padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05); position: relative;
+            display: flex; flex-direction: column; overflow: hidden; 
+        }
+
+        .display-header { 
+            font-size: 18px; font-weight: 800; color: #f8fafc; text-transform: uppercase; 
+            letter-spacing: 1px; border-bottom: 1px solid #334155; padding-bottom: 12px; 
+            margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; 
+            flex-shrink: 0; 
+        }
+        .display-header span { font-size: 11px; color: #64748b; background: #1e293b; padding: 4px 10px; border-radius: 20px; }
+
+        .list-wrapper { flex-grow: 1; overflow-y: auto; padding-right: 10px; }
+        .list-wrapper::-webkit-scrollbar { width: 5px; }
+        .list-wrapper::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .list-wrapper::-webkit-scrollbar-track { background: transparent; }
+
+        .workout-group { display: none; flex-direction: column; gap: 10px; }
+        .workout-group.active { display: flex; }
+
+        .exercise-item {
+            background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b;
+            padding: 15px 20px; border-radius: 10px; display: flex; align-items: center;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .exercise-item:hover { background: rgba(30, 41, 59, 1); border-color: #38bdf8; transform: scale(1.01); }
+
+        .tick-box {
+            width: 22px; height: 22px; border: 2px solid #64748b; border-radius: 6px;
+            margin-right: 15px; display: flex; justify-content: center; align-items: center;
+            transition: all 0.3s ease; flex-shrink: 0; background: rgba(0,0,0,0.2);
+        }
+
+        .ex-name { font-size: 14px; font-weight: 600; color: #e2e8f0; position: relative; transition: all 0.3s; }
+
+        .exercise-item.completed { background: rgba(16, 185, 129, 0.05); border-color: #10b981; }
+        .exercise-item.completed .tick-box { background: #10b981; border-color: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.5); }
+        .exercise-item.completed .tick-box::after { content: '✔'; color: white; font-size: 14px; font-weight: 800; }
+        .exercise-item.completed .ex-name { color: #475569; }
+        .exercise-item.completed .ex-name::after {
+            content: ''; position: absolute; left: 0; top: 50%; height: 2px;
+            background: #10b981; animation: strikeAnim 0.3s forwards ease-out;
+        }
+
+        .empty-state { text-align: center; color: #64748b; margin-top: 80px; font-size: 14px; font-style: italic; }
+
+        @keyframes cinematicReveal { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes strikeAnim { from { width: 0; } to { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <a href="profile.html" class="back-btn">◄ Back</a>
+    <a href="water.html" class="top-next-btn">Next ►</a>
+
+    <div class="dashboard-container">
+        
+        <div class="sidebar">
+            <div class="title-area">
+                <h2>Matrix</h2>
+                <p>Select Training Zone</p>
+            </div>
+
+            <div class="zone-btn upper" onclick="loadZone('upper', this, 'Upper Body Routine')">
+                <div class="zone-icon">💪</div>
+                <div class="zone-text">Upper Body</div>
+            </div>
+
+            <div class="zone-btn lower" onclick="loadZone('lower', this, 'Core & Lower Back')">
+                <div class="zone-icon">🏋️‍♂️</div>
+                <div class="zone-text">Lower Body</div>
+            </div>
+
+            <div class="zone-btn legs" onclick="loadZone('legs', this, 'Leg Day Annihilation')">
+                <div class="zone-icon">🦵</div>
+                <div class="zone-text">Legs</div>
+            </div>
+
+            <div class="zone-btn cardio" onclick="loadZone('cardio', this, 'Cardio & Fat Burn')">
+                <div class="zone-icon">🏃‍♂️</div>
+                <div class="zone-text">Cardio</div>
+            </div>
+
+            <a href="water.html" class="next-btn">Access Water Engine</a>
+        </div>
+
+        <div class="display-screen">
+            <div class="display-header" id="screenTitle">
+                Upper Body Routine <span>6 Exercises</span>
+            </div>
+            
+            <div class="list-wrapper" id="listWrapper">
+                <div id="emptyState" class="empty-state" style="display: none;">Click a training zone on the left to load the protocol.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function playTickSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime); 
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch(e) {}
+        }
+
+        const workouts = {
+            'upper': ["Barbell Bench Press (4x10)", "Lat Pulldown (4x12)", "Overhead Shoulder Press (3x10)", "Incline Dumbbell Press (3x12)", "Barbell Bicep Curls (3x15)", "Tricep Pushdowns (3x15)"],
+            'lower': ["Weighted Crunches (4x15)", "Plank (3x 60 Sec)", "Russian Twists (3x20)", "Hanging Leg Raises (3x12)", "Back Extensions (3x15)", "Mountain Climbers (3x30)"],
+            'legs': ["Barbell Squats (4x8)", "Romanian Deadlifts (4x10)", "Leg Press Machine (3x12)", "Walking Lunges (3x20)", "Leg Extensions (3x15)", "Standing Calf Raises (4x20)"],
+            'cardio': ["Treadmill Sprint Intervals (15m)", "Jump Rope (5x 2m)", "Stationary Cycling (20m)", "Rowing Machine (15m)", "High Knees (4x 60 Sec)", "Burpees (3x15)"]
+        };
+
+        // 🔒 Read ticks strictly for the ACTIVE USER
+        const currentUser = (localStorage.getItem('userName') || 'PLAYER').trim();
+        let savedCompleted = JSON.parse(localStorage.getItem('completedWorkouts_' + currentUser)) || [];
+
+        const listWrapper = document.getElementById('listWrapper');
+        
+        for (let zone in workouts) {
+            let group = document.createElement('div');
+            group.className = 'workout-group';
+            group.id = zone + '-group';
+            
+            workouts[zone].forEach((ex) => {
+                let item = document.createElement('div');
+                item.className = 'exercise-item';
+                
+                // Only tick if the current user completed it
+                if (savedCompleted.includes(ex)) {
+                    item.classList.add('completed');
+                }
+
+                item.onclick = function() { 
+                    this.classList.toggle('completed');
+                    playTickSound();
+                    saveAndSyncProgress();
+                };
+                
+                item.innerHTML = `
+                    <div class="tick-box"></div>
+                    <div class="ex-name">${ex}</div>
+                `;
+                group.appendChild(item);
+            });
+            listWrapper.appendChild(group);
+        }
+
+        function saveAndSyncProgress() {
+            const allItems = document.querySelectorAll('.exercise-item');
+            const totalExercises = allItems.length || 24;
+            
+            let completedList = [];
+            document.querySelectorAll('.exercise-item.completed .ex-name').forEach(el => {
+                completedList.push(el.innerText.trim());
+            });
+
+            const progress = Math.round((completedList.length / totalExercises) * 100);
+            
+            // 🔒 User-Specific Storage Lock
+            localStorage.setItem('workoutProgress', progress);
+            localStorage.setItem('completedWorkoutsList', JSON.stringify(completedList));
+            localStorage.setItem('completedWorkouts_' + currentUser, JSON.stringify(completedList));
+        }
+
+        function loadZone(zoneId, btnElement, titleText) {
+            document.querySelectorAll('.zone-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            document.getElementById('screenTitle').innerHTML = `${titleText} <span>6 Exercises</span>`;
+            document.getElementById('emptyState').style.display = 'none';
+
+            document.querySelectorAll('.workout-group').forEach(group => group.classList.remove('active'));
+            const activeGroup = document.getElementById(zoneId + '-group');
+            if (activeGroup) {
+                activeGroup.classList.add('active');
+                const items = activeGroup.querySelectorAll('.exercise-item');
+                items.forEach((item, index) => {
+                    item.style.animation = 'none';
+                    void item.offsetWidth;
+                    item.style.animation = `slideIn 0.4s ease-out ${index * 0.08}s both`;
+                });
+            }
+        }
+
+        // Set Default Zone on Page Open
+        loadZone('upper', document.querySelector('.zone-btn.upper'), 'Upper Body Routine');
+        saveAndSyncProgress();
+    </script>
+</body>
+</html>

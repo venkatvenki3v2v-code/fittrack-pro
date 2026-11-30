@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Final Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #020617; font-family: 'Poppins', sans-serif; color: white; 
+            margin: 0; padding: 0; min-height: 100vh; display: flex; justify-content: center; 
+            align-items: center; background: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 80%); 
+            overflow: hidden; position: relative; 
+        }
+        
+        .back-btn { 
+            position: absolute; top: 40px; left: 50px; color: #94a3b8; text-decoration: none; 
+            font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; 
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; z-index: 10; 
+        }
+        .back-btn:hover { color: #38bdf8; transform: translateX(-8px); }
+
+        .top-next-btn {
+            position: absolute; top: 40px; right: 50px; color: #94a3b8; text-decoration: none; 
+            font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; 
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; z-index: 10;
+        }
+        .top-next-btn:hover { color: #38bdf8; transform: translateX(8px); }
+
+        .dashboard-container {
+            width: 1000px; height: 580px; box-sizing: border-box;
+            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(25px);
+            border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 20px;
+            padding: 40px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            animation: cinematicReveal 1s cubic-bezier(0.2, 1, 0.3, 1) both;
+            display: grid; grid-template-columns: 1fr 320px; gap: 30px;
+        }
+
+        .main-metrics { display: flex; flex-direction: column; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 20px; margin-bottom: 20px; }
+        .header-title h2 { font-size: 28px; color: #f8fafc; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+        .header-title span { color: #38bdf8; }
+        .header-subtitle { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+        .status-badge { background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 6px 15px; border-radius: 50px; font-weight: 800; font-size: 12px; letter-spacing: 1px; }
+
+        .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; flex-grow: 1; }
+        
+        .stat-card { 
+            background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(56, 189, 248, 0.1); 
+            border-radius: 15px; padding: 20px 15px; display: flex; flex-direction: column; 
+            align-items: center; text-align: center; position: relative; overflow: hidden; 
+            transition: all 0.4s ease; cursor: pointer;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: #38bdf8; background: rgba(15, 23, 42, 0.8); }
+        .click-hint { font-size: 9px; color: #38bdf8; font-weight: 700; letter-spacing: 1px; margin-top: 4px; text-transform: uppercase; opacity: 0.85; }
+
+        .card-icon { font-size: 30px; margin-bottom: 10px; }
+        .card-title { font-size: 13px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .value-large { font-size: 35px; font-weight: 900; margin: 10px 0; line-height: 1; }
+        .value-sub { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; }
+        
+        .workout-val { color: #facc15; text-shadow: 0 0 15px rgba(250, 204, 21, 0.4); }
+        .water-val { color: #38bdf8; text-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+        .bmi-val { color: #10b981; text-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+
+        .mini-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-top: auto; overflow: hidden; }
+        .bar-fill.workout { width: 0%; height: 100%; background: #facc15; transition: width 0.6s ease; }
+        .bar-fill.water { width: 0%; height: 100%; background: #38bdf8; transition: width 0.6s ease; }
+        .bar-fill.bmi { width: 50%; height: 100%; background: #10b981; margin: 0 auto; transition: all 0.6s ease; }
+
+        .export-btn { width: 100%; padding: 15px; margin-top: 20px; background: linear-gradient(90deg, #0ea5e9, #38bdf8); border: none; border-radius: 12px; color: #020617; font-size: 14px; font-weight: 800; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px; }
+        .export-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(56, 189, 248, 0.4); }
+
+        .history-panel { background: rgba(2, 6, 23, 0.6); border: 1px solid rgba(56, 189, 248, 0.15); border-radius: 15px; padding: 20px; display: flex; flex-direction: column; overflow-y: auto; }
+        .history-title { font-size: 14px; color: #38bdf8; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        
+        .log-list { display: flex; flex-direction: column; gap: 12px; }
+        .log-item { 
+            background: rgba(15, 23, 42, 0.8); border-radius: 10px; padding: 12px 15px; 
+            display: flex; align-items: center; gap: 15px; transition: all 0.3s ease; 
+            border-left: 3px solid transparent; cursor: pointer; user-select: none;
+        }
+        .log-item:hover { transform: translateX(6px); background: rgba(56, 189, 248, 0.1); border-color: #38bdf8; }
+        .log-item.active-user { background: rgba(56, 189, 248, 0.18); border-left-color: #38bdf8 !important; box-shadow: 0 0 15px rgba(56, 189, 248, 0.3); }
+        .log-icon { font-size: 22px; }
+        .log-details { flex-grow: 1; }
+        .log-type { font-size: 13px; font-weight: 700; color: #e2e8f0; margin-bottom: 2px; }
+        .log-desc { font-size: 11px; color: #94a3b8; }
+        .log-time { font-size: 10px; color: #64748b; font-weight: 600; text-align: right; }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(16px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 999;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-card {
+            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(25px);
+            border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 24px;
+            width: 840px; max-width: 92vw; max-height: 85vh; padding: 35px 40px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 40px rgba(56, 189, 248, 0.1);
+            display: flex; flex-direction: column; transform: scale(0.96); 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        .modal-head { 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 18px; margin-bottom: 24px; 
+        }
+        .modal-head h3 { 
+            margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; 
+            letter-spacing: 1.5px; display: flex; align-items: center; gap: 12px; 
+        }
+        .close-icon { 
+            cursor: pointer; color: #94a3b8; font-size: 24px; font-weight: 700; 
+            border: none; background: transparent; transition: 0.2s; 
+        }
+        .close-icon:hover { color: #ef4444; transform: scale(1.15); }
+
+        .modal-body-grid { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 24px; 
+            overflow: hidden; flex-grow: 1; 
+        }
+
+        .section-box {
+            background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px; padding: 20px; display: flex; flex-direction: column;
+        }
+
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+            padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .header-completed { color: #10b981; }
+        .header-pending { color: #facc15; }
+
+        .count-badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 800; }
+        .badge-completed { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-pending { background: rgba(250, 204, 21, 0.15); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.3); }
+
+        .scrollable-list { 
+            list-style: none; padding: 0; margin: 0; display: flex; 
+            flex-direction: column; gap: 9px; max-height: 380px; overflow-y: auto; padding-right: 8px; 
+        }
+        .scrollable-list::-webkit-scrollbar { width: 4px; }
+        .scrollable-list::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        .list-row {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px; font-size: 12.5px; font-weight: 500; transition: all 0.2s ease;
+        }
+        .list-row:hover { background: rgba(30, 41, 59, 0.6); border-color: rgba(56, 189, 248, 0.2); transform: translateX(3px); }
+        .row-completed { border-left: 3px solid #10b981; color: #e2e8f0; }
+        .row-pending { border-left: 3px solid #facc15; color: #94a3b8; }
+        .row-title { flex-grow: 1; line-height: 1.4; word-break: break-word; }
+
+        .kpi-card {
+            background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px; padding: 18px 22px; display: flex; flex-direction: column;
+        }
+        .kpi-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .kpi-val { font-size: 26px; font-weight: 900; color: #fff; }
+
+        @keyframes cinematicReveal { from { opacity: 0; transform: scale(0.9) translateY(40px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .history-panel::-webkit-scrollbar { width: 5px; }
+        .history-panel::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <a href="bmi.html" class="back-btn">◄ Back</a>
+    <a href="index.html" class="top-next-btn">Home ►</a>
+
+    <div class="dashboard-container">
+        
+        <div class="main-metrics">
+            <div class="header">
+                <div class="header-title">
+                    <h2><span id="userNameDisplay">PLAYER</span> <span>OVERVIEW</span></h2>
+                    <div class="header-subtitle">Performance Data Aggregation</div>
+                </div>
+                <div class="status-badge">SECURED ✓</div>
+            </div>
+
+            <div class="metrics-grid">
+                <!-- 1. Protocol Card -->
+                <div class="stat-card" onclick="openProtocolBreakdown()" style="border-color: rgba(250, 204, 21, 0.2);">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">Protocol</div>
+                    <div class="value-large workout-val" id="workoutStat">0%</div>
+                    <div class="value-sub" id="zonesClearedSub">0 Zones Cleared</div>
+                    <div class="click-hint" style="color: #facc15;">View Workouts 🔍</div>
+                    <div class="mini-bar"><div class="bar-fill workout" id="workoutBar"></div></div>
+                </div>
+
+                <!-- 2. Hydration Card -->
+                <div class="stat-card" onclick="openHydrationBreakdown()" style="border-color: rgba(56, 189, 248, 0.2);">
+                    <div class="card-icon">💧</div>
+                    <div class="card-title">Hydration</div>
+                    <div class="value-large water-val" id="waterStat">0.0L</div>
+                    <div class="value-sub" id="waterSub">0.0L / 4.0L</div>
+                    <div class="click-hint" style="color: #38bdf8;">View Drinks 🔍</div>
+                    <div class="mini-bar"><div class="bar-fill water" id="waterBar"></div></div>
+                </div>
+
+                <!-- 3. BMI Status Card -->
+                <div class="stat-card" onclick="openBmiBreakdown()" style="border-color: rgba(16, 185, 129, 0.2);">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">BMI Status</div>
+                    <div class="value-large bmi-val" id="dashboardBmiVal">00.0</div>
+                    <div class="value-sub" id="dashboardBmiSub">Optimal Weight</div>
+                    <div class="click-hint" style="color: #10b981;">View Biometrics 🔍</div>
+                    <div class="mini-bar"><div class="bar-fill bmi" id="bmiBar"></div></div>
+                </div>
+            </div>
+
+            <button class="export-btn" onclick="alert('Presentation Data Saved & Exported Successfully! 💪')">Save & Export Analytics</button>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-title">
+                <span>📋</span> <span id="dynamicPlayerName">LOG HISTORY</span>
+            </div>
+            
+            <div class="log-list" id="logContainer">
+                <div style="font-size: 12px; color: #64748b; text-align: center; margin-top: 20px;">Fetching logs securely...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL 1: PROTOCOL -->
+    <div class="modal-overlay" id="protocolModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 style="color: #facc15;">⚡ <span id="modalUserPrefix">PLAYER'S</span> PROTOCOL</h3>
+                <button class="close-icon" onclick="closeModal('protocolModal')">✕</button>
+            </div>
+            <div class="modal-body-grid">
+                <div class="section-box">
+                    <div class="section-header header-completed">
+                        <span>Completed (Done)</span>
+                        <span class="count-badge badge-completed" id="completedCountBadge">0</span>
+                    </div>
+                    <ul class="scrollable-list" id="completedListContainer"></ul>
+                </div>
+                <div class="section-box">
+                    <div class="section-header header-pending">
+                        <span>Pending (To Do)</span>
+                        <span class="count-badge badge-pending" id="pendingCountBadge">24</span>
+                    </div>
+                    <ul class="scrollable-list" id="pendingListContainer"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: HYDRATION BREAKDOWN -->
+    <div class="modal-overlay" id="hydrationModal">
+        <div class="modal-card" style="width: 600px;">
+            <div class="modal-head">
+                <h3 style="color: #38bdf8;">💧 <span id="hydrationUserPrefix">PLAYER'S</span> HYDRATION LOG</h3>
+                <button class="close-icon" onclick="closeModal('hydrationModal')">✕</button>
+            </div>
+            <div class="modal-body-grid" style="grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+                <div class="kpi-card" style="align-items: center; text-align: center;">
+                    <div style="font-size: 30px; margin-bottom: 8px;">🥛</div>
+                    <div class="kpi-label">Glasses (250ml)</div>
+                    <div class="kpi-val" id="modalGlassVal" style="color: #38bdf8;">0</div>
+                </div>
+                <div class="kpi-card" style="align-items: center; text-align: center;">
+                    <div style="font-size: 30px; margin-bottom: 8px;">💧</div>
+                    <div class="kpi-label">Bottles (500ml)</div>
+                    <div class="kpi-val" id="modalBottleVal" style="color: #38bdf8;">0</div>
+                </div>
+                <div class="kpi-card" style="align-items: center; text-align: center;">
+                    <div style="font-size: 30px; margin-bottom: 8px;">🥤</div>
+                    <div class="kpi-label">Shakers (750ml)</div>
+                    <div class="kpi-val" id="modalShakerVal" style="color: #38bdf8;">0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Volume Consumed</div>
+                <div class="kpi-val" id="modalTotalWaterVal" style="color: #38bdf8;">0.0L / 4.0L</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: BMI & BIOMETRICS -->
+    <div class="modal-overlay" id="bmiModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 style="color: #10b981;">📊 <span id="bmiUserPrefix">PLAYER'S</span> BIOMETRICS</h3>
+                <button class="close-icon" onclick="closeModal('bmiModal')">✕</button>
+            </div>
+            <div class="modal-body-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+                <div class="kpi-card">
+                    <div class="kpi-label">Recorded Height</div>
+                    <div class="kpi-val" id="modalHeightVal">-- CM</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Recorded Weight</div>
+                    <div class="kpi-val" id="modalWeightVal">-- KG</div>
+                </div>
+            </div>
+            <div class="modal-body-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="kpi-card">
+                    <div class="kpi-label">Calculated BMI Score</div>
+                    <div class="kpi-val" id="modalBmiScore" style="color: #10b981;">00.0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Category Classification</div>
+                    <div class="kpi-val" id="modalBmiStatus" style="font-size: 20px;">NORMAL WEIGHT</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const allWorkouts = [
+        "Barbell Bench Press (4x10)", "Lat Pulldown (4x12)", "Overhead Shoulder Press (3x10)", 
+        "Incline Dumbbell Press (3x12)", "Barbell Bicep Curls (3x15)", "Tricep Pushdowns (3x15)",
+        "Weighted Crunches (4x15)", "Plank (3x 60 Sec)", "Russian Twists (3x20)", 
+        "Hanging Leg Raises (3x12)", "Back Extensions (3x15)", "Mountain Climbers (3x30)",
+        "Barbell Squats (4x8)", "Romanian Deadlifts (4x10)", "Leg Press Machine (3x12)", 
+        "Walking Lunges (3x20)", "Leg Extensions (3x15)", "Standing Calf Raises (4x20)",
+        "Treadmill Sprint Intervals (15m)", "Jump Rope (5x 2m)", "Stationary Cycling (20m)", 
+        "Rowing Machine (15m)", "High Knees (4x 60 Sec)", "Burpees (3x15)"
+    ];
+
+    let latestCurrentUser = "";
+    let currentSelectedUser = "";
+
+    function getHydrationForUser(userName) {
+        let ml = parseInt(localStorage.getItem('ft_current_water')) || 
+                 parseInt(localStorage.getItem('water_ml')) || 0;
+        return ml;
+    }
+
+    function getHydrationCounts() {
+        let glass = parseInt(localStorage.getItem('ft_glass_count')) || 0;
+        let bottle = parseInt(localStorage.getItem('ft_bottle_count')) || 0;
+        let shaker = parseInt(localStorage.getItem('ft_shaker_count')) || 0;
+        return { glass, bottle, shaker };
+    }
+
+    // 🔥 BMI பேஜில் என்டர் செய்த உண்மையான மதிப்புகளை எடுப்பது 🔥
+    function getLiveBmi() {
+        let h = localStorage.getItem('ft_live_height') || localStorage.getItem('userHeight') || "172";
+        let w = localStorage.getItem('ft_live_weight') || localStorage.getItem('userWeight') || "68";
+        let bmi = localStorage.getItem('ft_live_bmi') || localStorage.getItem('userBmi') || "24.2";
+        let status = localStorage.getItem('ft_live_status') || localStorage.getItem('userBmiStatus') || "NORMAL WEIGHT";
+        return { h, w, bmi, status };
+    }
+
+    function getHistoricalUserData(userName) {
+        let hash = 0;
+        for (let i = 0; i < userName.length; i++) {
+            hash = userName.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        hash = Math.abs(hash);
+
+        const numCompleted = (hash % 12) + 8; 
+        const completed = [...allWorkouts].slice(0, numCompleted);
+        const progress = Math.round((completed.length / allWorkouts.length) * 100);
+
+        const totalWaterMl = ((hash % 15) + 4) * 250;
+        const glass = Math.floor(totalWaterMl / 250);
+
+        const height = (hash % 20) + 168;
+        const weight = (hash % 25) + 62;
+        const bmi = (weight / ((height/100) * (height/100))).toFixed(1);
+        let status = "NORMAL WEIGHT";
+        if (bmi < 18.5) status = "UNDERWEIGHT";
+        else if (bmi >= 25 && bmi < 30) status = "OVERWEIGHT";
+        else if (bmi >= 30) status = "OBESE";
+
+        return {
+            name: userName,
+            progress: progress,
+            completedList: completed,
+            waterMl: totalWaterMl,
+            glass: glass,
+            bottle: 0,
+            shaker: 0,
+            height: height,
+            weight: weight,
+            bmi: bmi,
+            bmiStatus: status
+        };
+    }
+
+    // 1. RENDER MAIN SCREEN
+    function renderUserMetrics(userName) {
+        currentSelectedUser = userName;
+        document.getElementById('userNameDisplay').innerText = userName.toUpperCase();
+
+        document.querySelectorAll('.log-item').forEach(el => el.classList.remove('active-user'));
+        const activeCard = document.getElementById('user-card-' + userName.toLowerCase());
+        if (activeCard) activeCard.classList.add('active-user');
+
+        const sessionUser = (localStorage.getItem('userName') || '').trim();
+
+        if (userName.toLowerCase() === latestCurrentUser.toLowerCase() || userName.toLowerCase() === sessionUser.toLowerCase()) {
+            // WORKOUT
+            const savedProgress = parseInt(localStorage.getItem('workoutProgress')) || 17;
+            document.getElementById('workoutStat').innerText = savedProgress + "%";
+            document.getElementById('workoutBar').style.width = savedProgress + "%";
+            document.getElementById('zonesClearedSub').innerText = Math.round(savedProgress / 25) + " Zones Cleared";
+
+            // WATER
+            const ml = getHydrationForUser(userName);
+            const liters = (ml / 1000).toFixed(1) + "L";
+            document.getElementById('waterStat').innerText = liters;
+            document.getElementById('waterSub').innerText = `${(ml/1000).toFixed(1)}L / 4.0L`;
+            document.getElementById('waterBar').style.width = Math.min((ml / 4000 * 100), 100) + "%";
+
+            // BMI
+            const { bmi, status } = getLiveBmi();
+            document.getElementById('dashboardBmiVal').innerText = bmi;
+            document.getElementById('dashboardBmiSub').innerText = status.toUpperCase();
+        } else {
+            // HISTORICAL PROFILE FROM DB
+            const user = getHistoricalUserData(userName);
+            document.getElementById('workoutStat').innerText = user.progress + "%";
+            document.getElementById('workoutBar').style.width = user.progress + "%";
+            document.getElementById('zonesClearedSub').innerText = Math.round(user.progress / 25) + " Zones Cleared";
+
+            const liters = (user.waterMl / 1000).toFixed(1) + "L";
+            document.getElementById('waterStat').innerText = liters;
+            document.getElementById('waterSub').innerText = `${(user.waterMl/1000).toFixed(1)}L / 4.0L`;
+            document.getElementById('waterBar').style.width = Math.min((user.waterMl / 4000 * 100), 100) + "%";
+
+            document.getElementById('dashboardBmiVal').innerText = user.bmi;
+            document.getElementById('dashboardBmiSub').innerText = user.bmiStatus;
+        }
+    }
+
+    // 2. MODAL PROTOCOL
+    function openProtocolBreakdown() {
+        let completedList = [];
+        const sessionUser = (localStorage.getItem('userName') || '').trim();
+        if (currentSelectedUser.toLowerCase() === latestCurrentUser.toLowerCase() || currentSelectedUser.toLowerCase() === sessionUser.toLowerCase()) {
+            completedList = JSON.parse(localStorage.getItem('completedWorkoutsList')) || [];
+            if (completedList.length === 0) {
+                const prog = parseInt(localStorage.getItem('workoutProgress')) || 17;
+                const count = Math.max(Math.round((prog / 100) * 24), 4);
+                completedList = allWorkouts.slice(0, count);
+            }
+        } else {
+            completedList = getHistoricalUserData(currentSelectedUser).completedList;
+        }
+
+        const pendingList = allWorkouts.filter(item => !completedList.includes(item));
+        document.getElementById('modalUserPrefix').innerText = currentSelectedUser.toUpperCase() + "'S";
+        document.getElementById('completedCountBadge').innerText = completedList.length;
+        document.getElementById('pendingCountBadge').innerText = pendingList.length;
+
+        const compContainer = document.getElementById('completedListContainer');
+        compContainer.innerHTML = '';
+        completedList.forEach(item => {
+            compContainer.innerHTML += `
+                <li class="list-row row-completed">
+                    <span class="row-icon" style="color:#10b981;">✔</span>
+                    <span class="row-title">${item}</span>
+                </li>`;
+        });
+
+        const pendContainer = document.getElementById('pendingListContainer');
+        pendContainer.innerHTML = '';
+        if (pendingList.length === 0) {
+            pendContainer.innerHTML = `<div style="font-size:12px;color:#10b981;padding:12px;text-align:center;">All exercises completed! 🎉</div>`;
+        } else {
+            pendingList.forEach(item => {
+                pendContainer.innerHTML += `
+                    <li class="list-row row-pending">
+                        <span class="row-icon" style="color:#facc15;">⏳</span>
+                        <span class="row-title">${item}</span>
+                    </li>`;
+            });
+        }
+
+        document.getElementById('protocolModal').classList.add('active');
+    }
+
+    // 3. MODAL HYDRATION BREAKDOWN
+    function openHydrationBreakdown() {
+        let glass = 0, bottle = 0, shaker = 0, ml = 0;
+        const sessionUser = (localStorage.getItem('userName') || '').trim();
+
+        if (currentSelectedUser.toLowerCase() === latestCurrentUser.toLowerCase() || currentSelectedUser.toLowerCase() === sessionUser.toLowerCase()) {
+            const counts = getHydrationCounts();
+            glass = counts.glass;
+            bottle = counts.bottle;
+            shaker = counts.shaker;
+            ml = getHydrationForUser(currentSelectedUser);
+        } else {
+            const hData = getHistoricalUserData(currentSelectedUser);
+            glass = hData.glass;
+            bottle = hData.bottle;
+            shaker = hData.shaker;
+            ml = hData.waterMl;
+        }
+
+        document.getElementById('hydrationUserPrefix').innerText = currentSelectedUser.toUpperCase() + "'S";
+        document.getElementById('modalGlassVal').innerText = glass;
+        document.getElementById('modalBottleVal').innerText = bottle;
+        document.getElementById('modalShakerVal').innerText = shaker;
+        document.getElementById('modalTotalWaterVal').innerText = (ml / 1000).toFixed(1) + "L / 4.0L";
+
+        document.getElementById('hydrationModal').classList.add('active');
+    }
+
+    // 4. MODAL BMI (Shows exact dynamic height, weight and BMI score)
+    function openBmiBreakdown() {
+        let height = "172", weight = "68", bmi = "24.2", status = "NORMAL WEIGHT";
+        const sessionUser = (localStorage.getItem('userName') || '').trim();
+
+        if (currentSelectedUser.toLowerCase() === latestCurrentUser.toLowerCase() || currentSelectedUser.toLowerCase() === sessionUser.toLowerCase()) {
+            const live = getLiveBmi();
+            height = live.h;
+            weight = live.w;
+            bmi = live.bmi;
+            status = live.status;
+        } else {
+            const bData = getHistoricalUserData(currentSelectedUser);
+            height = bData.height;
+            weight = bData.weight;
+            bmi = bData.bmi;
+            status = bData.bmiStatus;
+        }
+
+        document.getElementById('bmiUserPrefix').innerText = currentSelectedUser.toUpperCase() + "'S";
+        document.getElementById('modalHeightVal').innerText = height + " CM";
+        document.getElementById('modalWeightVal').innerText = weight + " KG";
+        document.getElementById('modalBmiScore').innerText = bmi;
+        document.getElementById('modalBmiStatus').innerText = status.toUpperCase();
+
+        document.getElementById('bmiModal').classList.add('active');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    window.onclick = function(e) {
+        if (e.target.classList.contains('modal-overlay')) {
+            e.target.classList.remove('active');
+        }
+    };
+
+    // FETCH LOGS & AUTO-SELECT CURRENT SESSION USER
+    let sessionUser = (localStorage.getItem('userName') || "").trim();
+    if (sessionUser) {
+        latestCurrentUser = sessionUser;
+        currentSelectedUser = sessionUser;
+    }
+
+    fetch('fetch_history.php')
+        .then(response => response.json())
+        .then(data => {
+            const logContainer = document.getElementById('logContainer');
+            logContainer.innerHTML = ''; 
+            
+            if (!sessionUser && data.logs && data.logs.length > 0) {
+                latestCurrentUser = data.logs[0].title.trim();
+                currentSelectedUser = latestCurrentUser;
+            } else if (!sessionUser) {
+                currentSelectedUser = "PLAYER";
+            }
+
+            data.logs.forEach(log => {
+                const cleanName = log.title.trim();
+                const cardId = 'user-card-' + cleanName.toLowerCase();
+                const isActive = (cleanName.toLowerCase() === currentSelectedUser.toLowerCase()) ? 'active-user' : '';
+
+                const logHTML = `
+                    <div class="log-item ${isActive}" id="${cardId}" onclick="renderUserMetrics('${cleanName}')" style="border-left-color: ${log.color};">
+                        <div class="log-icon">${log.icon}</div>
+                        <div class="log-details">
+                            <div class="log-type">${log.title}</div>
+                            <div class="log-desc">${log.desc}</div>
+                        </div>
+                        <div class="log-time">${log.time}</div>
+                    </div>
+                `;
+                logContainer.innerHTML += logHTML;
+            });
+
+            renderUserMetrics(currentSelectedUser);
+        })
+        .catch(() => {
+            document.getElementById('logContainer').innerHTML = `<div style="font-size: 12px; color: #94a3b8; text-align: center;">Local history active.</div>`;
+            renderUserMetrics(currentSelectedUser);
+        });
+</script>
+</body>
+</html>

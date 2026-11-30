@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Premium BMI Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #020617; font-family: 'Poppins', sans-serif;
+            color: white; margin: 0; padding: 0; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 80%);
+            overflow: hidden; position: relative;
+        }
+
+        .back-btn {
+            position: absolute; top: 40px; left: 50px;
+            color: #94a3b8; text-decoration: none; font-size: 14px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+            z-index: 10;
+        }
+        .back-btn:hover { color: #38bdf8; transform: translateX(-8px); }
+
+        .top-next-btn {
+            position: absolute; top: 40px; right: 50px;
+            color: #94a3b8; text-decoration: none; font-size: 14px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+            z-index: 10; cursor: pointer; background: transparent; border: none;
+            font-family: 'Poppins', sans-serif;
+        }
+        .top-next-btn:hover { color: #38bdf8; transform: translateX(8px); }
+
+        .dashboard-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+            width: 900px; height: 580px; box-sizing: border-box;
+            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(25px);
+            border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 20px;
+            padding: 50px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            animation: cinematicReveal 1s cubic-bezier(0.2, 1, 0.3, 1) both;
+        }
+
+        .input-section { display: flex; flex-direction: column; justify-content: center; }
+
+        .title-area h2 {
+            font-size: 34px; color: #38bdf8; margin: 0; text-transform: uppercase;
+            letter-spacing: 2px; text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+        .title-area p { color: #94a3b8; font-size: 14px; margin: 10px 0 25px 0; text-transform: uppercase; letter-spacing: 1px; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .input-group input {
+            width: 100%; padding: 15px; background: rgba(2, 6, 23, 0.6);
+            border: 2px solid #334155; border-radius: 12px; color: white;
+            font-size: 16px; font-weight: 600; box-sizing: border-box; outline: none;
+            font-family: 'Poppins', sans-serif; transition: all 0.3s ease;
+        }
+        .input-group input:focus { border-color: #38bdf8; background: rgba(2, 6, 23, 0.9); box-shadow: 0 0 20px rgba(56, 189, 248, 0.2); }
+
+        .analyze-btn {
+            width: 100%; padding: 16px; background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+            border: none; border-radius: 12px; color: #020617; font-size: 15px;
+            font-weight: 800; cursor: pointer; transition: all 0.3s ease;
+            text-transform: uppercase; letter-spacing: 2px; margin-top: 5px;
+            font-family: 'Poppins', sans-serif; box-sizing: border-box;
+        }
+        .analyze-btn:hover {
+            transform: translateY(-3px); box-shadow: 0 10px 20px rgba(56, 189, 248, 0.4);
+            background: #ffffff;
+        }
+
+        .display-section {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(56, 189, 248, 0.15);
+            border-radius: 16px; padding: 30px; text-align: center; position: relative;
+        }
+
+        .bmi-circle {
+            width: 130px; height: 130px; border-radius: 50%;
+            border: 4px solid #38bdf8; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; margin-bottom: 12px;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.3); background: rgba(15, 23, 42, 0.6);
+            transition: all 0.5s ease;
+        }
+        .bmi-score { font-size: 34px; font-weight: 900; color: #fff; line-height: 1; }
+        .bmi-label { font-size: 10px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+        .bmi-status { font-size: 15px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; transition: color 0.4s ease; }
+
+        /* 🔥 HIGH-END GRAPHICAL METER BAR WITH SMOOTH SLIDING ARROW 🔥 */
+        .meter-container {
+            width: 100%; max-width: 230px; margin-bottom: 22px; position: relative;
+        }
+        .meter-bar-bg {
+            width: 100%; height: 12px; background: rgba(255,255,255,0.08);
+            border-radius: 20px; overflow: visible; position: relative;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.8);
+            background-image: linear-gradient(90deg, #3b82f6 25%, #10b981 25% 50%, #f59e0b 50% 75%, #ef4444 75%);
+        }
+        .meter-indicator {
+            position: absolute; top: -6px; left: 0%; width: 6px; height: 24px;
+            background: #ffffff; border-radius: 4px; box-shadow: 0 0 15px #fff, 0 0 5px rgba(0,0,0,0.8);
+            transition: left 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateX(-50%);
+        }
+        .meter-indicator::after {
+            content: ''; position: absolute; bottom: -6px; left: 50%;
+            transform: translateX(-50%); border-width: 4px 4px 0; border-style: solid;
+            border-color: #fff transparent;
+        }
+        .meter-labels {
+            display: flex; justify-content: space-between; font-size: 9.5px;
+            color: #94a3b8; font-weight: 700; text-transform: uppercase; margin-top: 8px;
+        }
+
+        .proceed-btn {
+            padding: 12px 22px; background: transparent; border: 2px solid #38bdf8;
+            color: #38bdf8; font-size: 12px; font-weight: 800; border-radius: 50px;
+            cursor: pointer; transition: all 0.3s ease; text-transform: uppercase;
+            letter-spacing: 2px; font-family: 'Poppins', sans-serif;
+        }
+        .proceed-btn:hover {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8); color: #020617;
+            box-shadow: 0 10px 20px rgba(56, 189, 248, 0.4); border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        @keyframes cinematicReveal { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <a href="water.html" class="back-btn">◄ Back</a>
+    <button class="top-next-btn" onclick="goToDashboard()">NEXT ►</button>
+
+    <div class="dashboard-container">
+        <div class="input-section">
+            <div class="title-area">
+                <h2>BMI Engine</h2>
+                <p>Advanced Body Mass Analytics</p>
+            </div>
+
+            <div class="input-group">
+                <label>Height (in cm)</label>
+                <input type="number" id="heightInput" placeholder="e.g., 182">
+            </div>
+
+            <div class="input-group">
+                <label>Weight (in kg)</label>
+                <input type="number" id="weightInput" placeholder="e.g., 80">
+            </div>
+
+            <button class="analyze-btn" onclick="calculateBmi()">Analyze Metrics</button>
+        </div>
+
+        <div class="display-section">
+            <div class="bmi-circle" id="bmiCircleBox">
+                <div class="bmi-score" id="bmiScoreDisp">00.0</div>
+                <div class="bmi-label">Your BMI</div>
+            </div>
+            
+            <div class="bmi-status" id="bmiStatusDisp">WAITING FOR DATA...</div>
+
+            <!-- 🔥 SMOOTH SLIDING GRAPHICAL METER BAR 🔥 -->
+            <div class="meter-container">
+                <div class="meter-bar-bg">
+                    <div class="meter-indicator" id="meterIndicator" style="left: 0%;"></div>
+                </div>
+                <div class="meter-labels">
+                    <span>Under</span>
+                    <span>Normal</span>
+                    <span>Over</span>
+                    <span>Obese</span>
+                </div>
+            </div>
+
+            <button class="proceed-btn" onclick="goToDashboard()">PROCEED TO DASHBOARD ►</button>
+        </div>
+    </div>
+
+    <script>
+        let animationInterval = null;
+
+        function calculateBmi() {
+            let h = parseFloat(document.getElementById('heightInput').value);
+            let w = parseFloat(document.getElementById('weightInput').value);
+
+            if (!h || !w || h <= 0 || w <= 0) {
+                alert("Please enter realistic height and weight values!");
+                return null;
+            }
+
+            let heightM = h / 100;
+            let targetBmi = parseFloat((w / (heightM * heightM)).toFixed(1));
+            
+            let status = "NORMAL WEIGHT";
+            let circleColor = "#10b981"; 
+            let indicatorPos = 50; // percentage
+
+            if (targetBmi < 18.5) {
+                status = "UNDERWEIGHT";
+                circleColor = "#3b82f6";
+                indicatorPos = Math.max(5, (targetBmi / 18.5) * 23);
+            } else if (targetBmi >= 18.5 && targetBmi < 25) {
+                status = "NORMAL WEIGHT";
+                circleColor = "#10b981";
+                indicatorPos = 25 + ((targetBmi - 18.5) / 6.5) * 25;
+            } else if (targetBmi >= 25 && targetBmi < 30) {
+                status = "OVERWEIGHT";
+                circleColor = "#f59e0b";
+                indicatorPos = 50 + ((targetBmi - 25) / 5) * 25;
+            } else {
+                status = "OBESE";
+                circleColor = "#ef4444";
+                indicatorPos = Math.min(95, 75 + ((targetBmi - 30) / 10) * 20);
+            }
+
+            // 🔥 CINEMATIC COUNT-UP ANIMATION FOR NUMBER (TIMER LIKE) 🔥
+            clearInterval(animationInterval);
+            let currentDisplayBmi = 0.0;
+            let step = targetBmi / 35; // Speed adjustment
+            
+            animationInterval = setInterval(() => {
+                currentDisplayBmi += step;
+                if (currentDisplayBmi >= targetBmi) {
+                    currentDisplayBmi = targetBmi;
+                    clearInterval(animationInterval);
+                }
+                document.getElementById('bmiScoreDisp').innerText = currentDisplayBmi.toFixed(1);
+            }, 25);
+
+            // Update Status & Colors Smoothly
+            let statusDisp = document.getElementById('bmiStatusDisp');
+            statusDisp.innerText = status;
+            statusDisp.style.color = circleColor;
+            
+            let circleBox = document.getElementById('bmiCircleBox');
+            circleBox.style.borderColor = circleColor;
+            circleBox.style.boxShadow = `0 0 35px ${circleColor}55`;
+
+            // Smooth sliding indicator arrow
+            document.getElementById('meterIndicator').style.left = indicatorPos + "%";
+
+            // 🔥 LocalStorage-ல் சேமித்தல் 🔥
+            localStorage.setItem('ft_live_height', h);
+            localStorage.setItem('ft_live_weight', w);
+            localStorage.setItem('ft_live_bmi', targetBmi);
+            localStorage.setItem('ft_live_status', status);
+
+            localStorage.setItem('userHeight', h);
+            localStorage.setItem('userWeight', w);
+            localStorage.setItem('userBmi', targetBmi);
+            localStorage.setItem('userBmiStatus', status);
+
+            return { h, w, bmi: targetBmi, status };
+        }
+
+        function goToDashboard() {
+            let res = calculateBmi();
+            if (!res) return;
+            window.location.href = "dashboard.html";
+        }
+
+        // Page load ஆன உடனே ஏற்கனவே சேவ் ஆன டேட்டா இருந்தால் காட்டுவது
+        window.onload = function() {
+            let savedH = localStorage.getItem('ft_live_height') || localStorage.getItem('userHeight');
+            let savedW = localStorage.getItem('ft_live_weight') || localStorage.getItem('userWeight');
+
+            if (savedH) document.getElementById('heightInput').value = savedH;
+            if (savedW) document.getElementById('weightInput').value = savedW;
+            
+            if (savedH && savedW) {
+                calculateBmi();
+            }
+        };
+    </script>
+</body>
+</html>

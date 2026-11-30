@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Premium Profile Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #020617; font-family: 'Poppins', sans-serif; color: white; 
+            margin: 0; padding: 0; min-height: 100vh; display: flex; justify-content: center; 
+            align-items: center; background: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 80%); 
+            overflow: hidden; position: relative; 
+        }
+        .back-btn { 
+            position: absolute; top: 40px; left: 50px; color: #94a3b8; text-decoration: none; 
+            font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; 
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; z-index: 10; 
+        }
+        .back-btn:hover { color: #38bdf8; transform: translateX(-8px); }
+        
+        .login-container { 
+            display: grid; grid-template-columns: 1fr 1.1fr; width: 920px; min-height: 590px; 
+            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(25px); 
+            border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 20px; 
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); overflow: hidden; 
+            animation: cinematicReveal 1s cubic-bezier(0.2, 1, 0.3, 1) both; 
+        }
+
+        .brand-section { 
+            background: linear-gradient(135deg, rgba(2, 6, 23, 0.9), rgba(15, 23, 42, 0.8)), url('https://www.transparenttextures.com/patterns/cubes.png'); 
+            padding: 50px; display: flex; flex-direction: column; justify-content: center; position: relative; 
+            border-right: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+        .brand-section::before { 
+            content: ''; position: absolute; top: -50px; left: -50px; width: 200px; height: 200px; 
+            background: #38bdf8; filter: blur(100px); opacity: 0.3; border-radius: 50%; 
+        }
+        .brand-title { 
+            font-size: 44px; font-weight: 900; line-height: 1.1; text-transform: uppercase; margin: 0 0 15px 0; 
+            background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+        .brand-subtitle { color: #94a3b8; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 35px; }
+        .feature-list { list-style: none; padding: 0; margin: 0; }
+        .feature-list li { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; font-size: 14px; color: #cbd5e1; font-weight: 600; }
+        .feature-icon { width: 30px; height: 30px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; display: flex; justify-content: center; align-items: center; color: #38bdf8; }
+
+        .form-section { padding: 45px 50px; display: flex; flex-direction: column; justify-content: center; }
+        
+        /* 🔥 SIGN UP / SIGN IN TOGGLE TABS 🔥 */
+        .auth-tabs {
+            display: flex; background: rgba(2, 6, 23, 0.6); border: 1px solid #334155; 
+            border-radius: 12px; padding: 4px; margin-bottom: 22px; gap: 6px;
+        }
+        .tab-btn {
+            flex: 1; padding: 10px; background: transparent; border: none; border-radius: 8px;
+            color: #94a3b8; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; transition: all 0.3s ease; font-family: 'Poppins', sans-serif;
+        }
+        .tab-btn.active {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8); color: #020617;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+        }
+
+        .form-header h2 { margin: 0 0 4px 0; font-size: 24px; color: #f8fafc; text-transform: uppercase; letter-spacing: 1px; }
+        .form-header p { color: #64748b; font-size: 13px; margin-bottom: 20px; }
+
+        .input-group { margin-bottom: 18px; position: relative; }
+        .input-group label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .input-group input, .input-group select { 
+            width: 100%; padding: 14px; background: rgba(2, 6, 23, 0.6); 
+            border: 2px solid #334155; border-radius: 12px; color: white; font-size: 15px; 
+            font-weight: 600; box-sizing: border-box; outline: none; font-family: 'Poppins', sans-serif; 
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus, .input-group select:focus { 
+            border-color: #38bdf8; background: rgba(2, 6, 23, 0.9); box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); 
+        }
+        
+        .name-alert {
+            font-size: 11px; font-weight: 700; margin-top: 5px; display: none;
+        }
+        .name-alert.error { color: #ef4444; display: block; }
+        .name-alert.success { color: #10b981; display: block; }
+
+        option { background: #0f172a; color: white; }
+
+        .submit-btn { 
+            width: 100%; padding: 16px; background: linear-gradient(90deg, #0ea5e9, #38bdf8); 
+            border: none; border-radius: 12px; color: #020617; font-size: 15px; font-weight: 800; 
+            cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px; margin-top: 8px; 
+        }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(56, 189, 248, 0.4); }
+
+        @keyframes cinematicReveal { from { opacity: 0; transform: scale(0.95) translateY(30px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">◄ Back</a>
+
+    <div class="login-container">
+        <!-- Left Panel -->
+        <div class="brand-section">
+            <h1 class="brand-title">FitTrack<br>Pro</h1>
+            <div class="brand-subtitle">Player Authentication</div>
+            <ul class="feature-list">
+                <li><div class="feature-icon">⚡</div> Live Biometrics Engine</li>
+                <li><div class="feature-icon">📊</div> Verified History Shield</li>
+                <li><div class="feature-icon">💧</div> Real-time Hydration Sync</li>
+            </ul>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="form-section">
+            <!-- TABS -->
+            <div class="auth-tabs">
+                <button type="button" class="tab-btn active" id="tabSignUp" onclick="switchAuthMode('signup')">Sign Up (New)</button>
+                <button type="button" class="tab-btn" id="tabSignIn" onclick="switchAuthMode('signin')">Sign In (Existing)</button>
+            </div>
+
+            <!-- 1. SIGN UP FORM (NEW PLAYERS) -->
+            <form id="signUpForm" action="save_profile.php" method="POST" onsubmit="return handleSignUpSubmit()">
+                <div class="form-header">
+                    <h2>Register Player</h2>
+                    <p>Create a unique profile ID to start tracking.</p>
+                </div>
+
+                <div class="input-group">
+                    <label>Player Name</label>
+                    <input type="text" id="playerName" name="name" placeholder="e.g., Venkatesh" required autocomplete="off" oninput="verifyLiveName()">
+                    <div id="nameValidationMsg" class="name-alert"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" id="playerAge" name="age" placeholder="e.g., 20" required 
+                           onkeydown="if(['e', 'E', '+', '-', '.'].includes(event.key)) event.preventDefault();">
+                </div>
+
+                <div class="input-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="signUpBtn">Initialize Engine ⚡</button>
+            </form>
+
+            <!-- 2. SIGN IN FORM (EXISTING PLAYERS) -->
+            <form id="signInForm" style="display: none;" onsubmit="return handleSignInSubmit(event)">
+                <div class="form-header">
+                    <h2>Welcome Back</h2> 
+                    <p>Select or enter your registered player name.</p>
+                </div>
+
+                <div class="input-group">
+                    <label>Select Existing Player</label>
+                    <select id="existingUserDropdown" onchange="syncTypedName(this.value)">
+                        <option value="" disabled selected>Select from Log History</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Or Type Player Name</label>
+                    <input type="text" id="signInName" placeholder="Enter your registered name" required autocomplete="off">
+                </div>
+
+                <button type="submit" class="submit-btn">Access Dashboard ►</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let registeredUsers = JSON.parse(localStorage.getItem('ft_registered_users')) || [];
+
+        // Fetch database log history to prevent duplicate registration
+        function fetchLogHistory() {
+            fetch('fetch_history.php')
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.logs) {
+                        data.logs.forEach(log => {
+                            const name = log.title.trim();
+                            if (!registeredUsers.some(u => u.toLowerCase() === name.toLowerCase())) {
+                                registeredUsers.push(name);
+                            }
+                        });
+                        localStorage.setItem('ft_registered_users', JSON.stringify(registeredUsers));
+                        populateSignInDropdown();
+                    }
+                })
+                .catch(() => {
+                    populateSignInDropdown();
+                });
+        }
+
+        function populateSignInDropdown() {
+            const dropdown = document.getElementById('existingUserDropdown');
+            dropdown.innerHTML = '<option value="" disabled selected>Select from Log History</option>';
+            registeredUsers.forEach(user => {
+                dropdown.innerHTML += `<option value="${user}">${user}</option>`;
+            });
+        }
+
+        function syncTypedName(val) {
+            if (val) {
+                document.getElementById('signInName').value = val;
+            }
+        }
+
+        // Switch between Sign Up and Sign In Tabs
+        function switchAuthMode(mode) {
+            const tabSignUp = document.getElementById('tabSignUp');
+            const tabSignIn = document.getElementById('tabSignIn');
+            const signUpForm = document.getElementById('signUpForm');
+            const signInForm = document.getElementById('signInForm');
+
+            if (mode === 'signup') {
+                tabSignUp.classList.add('active');
+                tabSignIn.classList.remove('active');
+                signUpForm.style.display = 'block';
+                signInForm.style.display = 'none';
+            } else {
+                tabSignIn.classList.add('active');
+                tabSignUp.classList.remove('active');
+                signUpForm.style.display = 'none';
+                signInForm.style.display = 'block';
+                populateSignInDropdown();
+            }
+        }
+
+        // Real-time check if name already exists during Sign Up
+        function verifyLiveName() {
+            const input = document.getElementById('playerName');
+            const msg = document.getElementById('nameValidationMsg');
+            const name = input.value.trim();
+
+            if (!name) {
+                msg.className = 'name-alert';
+                msg.innerText = '';
+                input.style.borderColor = '#334155';
+                return;
+            }
+
+            const exists = registeredUsers.some(u => u.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                msg.className = 'name-alert error';
+                msg.innerText = "❌ Name already exists in history! Choose another or Sign In.";
+                input.style.borderColor = '#ef4444';
+            } else {
+                msg.className = 'name-alert success';
+                msg.innerText = "✔ Name available!";
+                input.style.borderColor = '#10b981';
+            }
+        }
+
+        // Sign Up Validation
+        function handleSignUpSubmit() {
+            const nameField = document.getElementById('playerName');
+            const ageField = document.getElementById('playerAge');
+            const nameValue = nameField.value.trim();
+            const ageValue = parseInt(ageField.value, 10);
+
+            if (/[0-9]/.test(nameValue)) {
+                alert("Validation Error: Numbers are not allowed inside Player Name!");
+                nameField.focus();
+                return false;
+            }
+
+            if (isNaN(ageValue) || ageValue < 10 || ageValue > 100) {
+                alert("Validation Error: Please enter a realistic age between 10 and 100!");
+                ageField.focus();
+                return false;
+            }
+
+            // DUPLICATE BLOCK
+            const exists = registeredUsers.some(u => u.toLowerCase() === nameValue.toLowerCase());
+            if (exists) {
+                alert("Validation Error: Player Name '" + nameValue + "' already exists! Please switch to 'Sign In' or use a unique name.");
+                nameField.focus();
+                return false;
+            }
+
+            // Save new user name
+            registeredUsers.push(nameValue);
+            localStorage.setItem('ft_registered_users', JSON.stringify(registeredUsers));
+
+            // Fresh reset of hydration & BMI metrics for brand new player
+            localStorage.removeItem('ft_current_water');
+            localStorage.removeItem('water_ml');
+            localStorage.removeItem('ft_glass_count');
+            localStorage.removeItem('ft_bottle_count');
+            localStorage.removeItem('ft_shaker_count');
+            localStorage.removeItem('ft_live_height');
+            localStorage.removeItem('ft_live_weight');
+            localStorage.removeItem('ft_live_bmi');
+            localStorage.removeItem('ft_live_status');
+            localStorage.removeItem('userHeight');
+            localStorage.removeItem('userWeight');
+            localStorage.removeItem('userBmi');
+            localStorage.removeItem('userBmiStatus');
+
+            localStorage.setItem('userName', nameValue);
+            return true;
+        }
+
+        // Sign In Flow (Direct Dashboard Launch for Existing Players)
+        function handleSignInSubmit(e) {
+            e.preventDefault();
+            const signName = document.getElementById('signInName').value.trim();
+
+            if (!signName) {
+                alert("Please enter or select your Player Name!");
+                return false;
+            }
+
+            // Set user and proceed directly to Dashboard
+            localStorage.setItem('userName', signName);
+            window.location.href = "dashboard.html";
+            return false;
+        }
+
+        fetchLogHistory();
+    </script>
+</body>
+</html>
